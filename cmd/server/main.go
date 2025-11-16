@@ -5,26 +5,49 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"strings"
 )
+
+func readHTTPRequest(r *bufio.Reader) (string, error) {
+	var sb strings.Builder
+
+	for {
+		line, err := r.ReadString('\n')
+		if err != nil {
+			return "", err
+		}
+		sb.WriteString(line)
+		if line == "\r\n" {
+			break
+		}
+	}
+	return sb.String(), nil
+}
 
 func handleConnection(conn net.Conn) {
 	defer conn.Close()
 	reader := bufio.NewReader(conn)
 
 	for {
-		line, err := reader.ReadString('\n')
+		request, err := readHTTPRequest(reader)
 		if err != nil {
 			log.Println("Read error:", err)
 			return
 		}
+		fmt.Println("=== Raw Request Received ===")
+		fmt.Println(request)
 
-		_, err = conn.Write([]byte("Echo:" + line))
+		response := "HTTP/1.1 200 OK\r\n" +
+			"Content-Type: text/plain\r\n" +
+			"Content-Length: 12\r\n" +
+			"\r\n" +
+			"Hello World!\n"
+
+		_, err = conn.Write([]byte(response))
 		if err != nil {
 			log.Println("Write error:", err)
 			return
 		}
-
-		fmt.Printf("Got: %s", line)
 	}
 }
 
