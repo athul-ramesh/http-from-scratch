@@ -12,7 +12,7 @@ func handleConnection(conn net.Conn) {
 	reader := bufio.NewReader(conn)
 
 	for {
-		line, err := reader.ReadString('\r\n\r\n')
+		line, err := reader.ReadString('\n')
 		if err != nil {
 			log.Println("Read error:", err)
 			return
