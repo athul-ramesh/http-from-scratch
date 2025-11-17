@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"http-from-scratch/internal/httpserver"
 	"log"
 	"net"
 	"strings"
@@ -29,13 +30,16 @@ func handleConnection(conn net.Conn) {
 	reader := bufio.NewReader(conn)
 
 	for {
-		request, err := readHTTPRequest(reader)
+		req, err := httpserver.ParseRequest(reader)
 		if err != nil {
 			log.Println("Read error:", err)
 			return
 		}
-		fmt.Println("=== Raw Request Received ===")
-		fmt.Println(request)
+		fmt.Printf("Method: %s\n", req.Method)
+		fmt.Printf("Path: %s\n", req.Path)
+		fmt.Printf("Proto: %s\n", req.Proto)
+		fmt.Printf("Headers: %#v\n", req.Headers)
+		fmt.Printf("Body: %s\n", string(req.Body))
 
 		response := "HTTP/1.1 200 OK\r\n" +
 			"Content-Type: text/plain\r\n" +
