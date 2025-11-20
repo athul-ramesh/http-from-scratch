@@ -41,13 +41,16 @@ func handleConnection(conn net.Conn) {
 		fmt.Printf("Headers: %#v\n", req.Headers)
 		fmt.Printf("Body: %s\n", string(req.Body))
 
-		response := "HTTP/1.1 200 OK\r\n" +
-			"Content-Type: text/plain\r\n" +
-			"Content-Length: 12\r\n" +
-			"\r\n" +
-			"Hello World!\n"
-
-		_, err = conn.Write([]byte(response))
+		// response := "HTTP/1.1 200 OK\r\n" +
+		// 	"Content-Type: text/plain\r\n" +
+		// 	"Content-Length: 12\r\n" +
+		// 	"\r\n" +
+		// 	"Hello World!\n"
+		//
+		// _, err = conn.Write([]byte(response))
+		response := httpserver.NewResponse(200, []byte("Hello from my response writer"))
+		response.SetHeader("Custom-Header", "Athul")
+		err = httpserver.WriteResponse(conn, response)
 		if err != nil {
 			log.Println("Write error:", err)
 			return
